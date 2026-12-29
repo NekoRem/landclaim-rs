@@ -1,0 +1,9 @@
+[package]
+name = "landclaim-proto"
+description = "Protobuf message types for the LandClaim plugin IPC API"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+prost = { workspace = true }

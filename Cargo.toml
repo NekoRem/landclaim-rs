@@ -1,0 +1,40 @@
+[package]
+name = "landclaim"
+version = "0.1.7"
+edition = "2024"
+license = "GPL-3.0-only"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[workspace]
+members = ["crates/landclaim-proto"]
+resolver = "3"
+
+[workspace.dependencies]
+landclaim-proto = { path = "crates/landclaim-proto", version = "1.0.0" }
+# A 0.x minor bump is breaking, so `cargo update` never crosses one on its own.
+pumpkin-plugin-api = "0.3.0"
+prost = "0.14"
+tracing = "0.1"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The public API contract. Pure (host-testable) as well as wasm code uses it, so
+# it is not gated behind `target_arch`. Depends only on `prost`.
+landclaim-proto = { workspace = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+pumpkin-plugin-api = { workspace = true }
+tracing = { workspace = true }
+# PVault currency integration (optional at runtime). Depend on `pvault-proto`
+# ONLY — the messages are all we need, and `pvault-ipc` carries its own
+# pumpkin-plugin-api, which could duplicate the guest bindings (`duplicate
+# symbol: handle-ipc-message`). Both are wasm32-only so the pure core still tests
+# on the host.
+prost = { workspace = true }
+pvault-proto = { git = "https://github.com/vyPal/PVault" }
+
+[profile.release]
+lto = true
